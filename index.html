@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalTalent ATS - Sistema de Reclutamiento</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background-color: var(--primary-color);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .card {
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: none;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 2px solid #f1f1f1;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .section-container {
+            display: none;
+            padding: 20px 0;
+        }
+
+        .section-container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .skill-row {
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            font-size: 0.85em;
+            padding: 0.5em 0.8em;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-globe-americas me-2"></i>GlobalTalent ATS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto" id="mainNav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-target="dashboard"><i class="fas fa-chart-line me-1"></i>Analytics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="candidates"><i class="fas fa-user-tie me-1"></i>Candidatos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="profiles"><i class="fas fa-id-card me-1"></i>Perfiles</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="evaluation"><i class="fas fa-clipboard-check me-1"></i>Evaluar</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-target="settings"><i class="fas fa-cog me-1"></i>Configuración</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+
+        <!-- DASHBOARD / ANALYTICS SECTION -->
+        <div id="dashboard" class="section-container active">
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <h2 class="text-primary"><i class="fas fa-chart-pie me-2"></i>Dashboard & Analytics</h2>
+                    <p class="text-muted">Resumen de rendimiento y comparativa de candidatos.</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Ranking de Candidatos</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="rankingTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Pos</th>
+                                            <th>Candidato</th>
+                                            <th>Perfil Evaluado</th>
+                                            <th>Score</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rankingTableBody">
+                                        <!-- Dynamic Content -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            Comparativa (Radar Chart)
+                        </div>
+                        <div class="card-body">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">Estadísticas Rápidas</div>
+                        <div class="card-body" id="quickStats">
+                            <!-- Dynamic Stats -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CANDIDATES SECTION -->
+        <div id="candidates" class="section-container">
+            <div class="row mb-3">
+                <div class="col-md-8">
+                    <h2 class="text-primary"><i class="fas fa-users me-2"></i>Gestión de Candidatos</h2>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCandidateModal">
+                        <i class="fas fa-plus me-1"></i> Nuevo Candidato
+                    </button>
+                </div>
+            </div>
+            <div class="row" id="candidatesList">
+                <!-- Dynamic Candidates Cards -->
+            </div>
+        </div>
+
+        <!-- PROFILES SECTION -->
+        <div id="profiles" class="section-container">
+            <div class="row mb-3">
+                <div class="col-md-8">
+                    <h2 class="text-primary"><i class="fas fa-layer-group me-2"></i>Perfiles de Puesto</h2>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProfileModal">
+                        <i class="fas fa-plus me-1"></i> Nuevo Perfil
+                    </button>
+                </div>
+            </div>
+            <div class="row" id="profilesList">
+                <!-- Dynamic Profiles Cards -->
+            </div>
+        </div>
+
+        <!-- EVALUATION SECTION -->
+        <div id="evaluation" class="section-container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <h2 class="text-primary mb-4"><i class="fas fa-tasks me-2"></i>Nueva Evaluación</h2>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <form id="evaluationSelectionForm">
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Seleccionar Candidato</label>
+                                        <select class="form-select" id="evalCandidateSelect" required>
+                                            <option value="">-- Elegir Candidato --</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Seleccionar Perfil</label>
+                                        <select class="form-select" id="evalProfileSelect" required>
+                                            <option value="">-- Elegir Perfil --</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <button type="button" class="btn btn-outline-primary" id="btnStartEvaluation">
+                                        Comenzar Evaluación
+                                    </button>
+                                </div>
+                            </form>
+
+                            <hr id="evalDivider" class="my-4 d-none">
+
+                            <form id="evaluationForm" class="d-none">
+                                <h4 class="mb-3">Calificar Habilidades (1-10)</h4>
+                                <div id="evaluationSkillsContainer">
+                                    <!-- Dynamic Skills Inputs -->
+                                </div>
+                                <div class="mt-4 text-end">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="fas fa-save me-2"></i>Guardar Evaluación
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS SECTION -->
+        <div id="settings" class="section-container">
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <h2 class="text-primary"><i class="fas fa-sliders-h me-2"></i>Configuración del Sistema</h2>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Umbrales de Aprobación (%)</div>
+                        <div class="card-body">
+                            <form id="settingsForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Mínimo para Aprobar</label>
+                                    <input type="number" class="form-control" id="passingThreshold" min="0" max="100" value="70">
+                                    <div class="form-text">Porcentaje mínimo para considerar al candidato APTO.</div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">Base de Datos (JSON)</div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-dark" id="btnBackup">
+                                    <i class="fas fa-download me-2"></i>Exportar Base de Datos (Backup)
+                                </button>
+                                <hr>
+                                <label class="form-label">Restaurar Backup</label>
+                                <div class="input-group">
+                                    <input type="file" class="form-control" id="jsonUpload" accept=".json">
+                                    <button class="btn btn-warning" type="button" id="btnRestore">Restaurar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Add Candidate Modal -->
+    <div class="modal fade" id="addCandidateModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Registrar Candidato</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCandidateForm">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre Completo</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">URL (Portfolio/LinkedIn)</label>
+                            <input type="url" class="form-control" name="url" placeholder="https://..." required>
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary">Registrar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Profile Modal -->
+    <div class="modal fade" id="addProfileModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Crear Perfil de Puesto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addProfileForm">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre del Perfil (ej: Senior Frontend Dev)</label>
+                            <input type="text" class="form-control" id="profileName" required>
+                        </div>
+                        <hr>
+                        <h6>Definición de Skills y Pesos (1-5)</h6>
+                        <div id="skillsContainer">
+                            <!-- Initial Skill Row -->
+                            <div class="row g-2 mb-2 skill-entry">
+                                <div class="col-7">
+                                    <input type="text" class="form-control skill-name" placeholder="Nombre Skill (ej: React)" required>
+                                </div>
+                                <div class="col-3">
+                                    <select class="form-select skill-weight" required>
+                                        <option value="1">1 - Bajo</option>
+                                        <option value="2">2 - Medio-Bajo</option>
+                                        <option value="3" selected>3 - Medio</option>
+                                        <option value="4">4 - Alto</option>
+                                        <option value="5">5 - Crítico</option>
+                                    </select>
+                                </div>
+                                <div class="col-2">
+                                    <button type="button" class="btn btn-outline-danger w-100 btn-remove-skill" disabled><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-sm btn-secondary" id="btnAddSkillRow">
+                                <i class="fas fa-plus"></i> Agregar Skill
+                            </button>
+                        </div>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary">Guardar Perfil</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        /**
+         * GLOBAL TALENT ATS - ARQUITECTURA MVC
+         *
+         * A. MODELO: Lógica de negocio y persistencia.
+         * B. VISTA: Manipulación del DOM y renderizado.
+         * C. CONTROLADOR: Orquestación de eventos y flujo de datos.
+         */
+
+        // ==========================================
+        // A. EL MODELO (The Model)
+        // ==========================================
+        class Model {
+            constructor() {
+                this.dbName = 'globalTalentDB';
+                this.state = {
+                    candidates: [],
+                    profiles: [],
+                    evaluations: [],
+                    settings: {
+                        passingThreshold: 70
+                    }
+                };
+                this.loadFromStorage();
+            }
+
+            // --- Persistencia ---
+            loadFromStorage() {
+                const stored = localStorage.getItem(this.dbName);
+                if (stored) {
+                    this.state = JSON.parse(stored);
+                }
+            }
+
+            saveToStorage() {
+                localStorage.setItem(this.dbName, JSON.stringify(this.state));
+            }
+
+            // --- Gestión de Configuración ---
+            updateSettings(newSettings) {
+                this.state.settings = { ...this.state.settings, ...newSettings };
+                this.saveToStorage();
+            }
+
+            // --- Gestión de Perfiles ---
+            addProfile(name, skills) {
+                // Validar duplicados
+                if (this.state.profiles.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                    throw new Error('Ya existe un perfil con ese nombre.');
+                }
+                const newProfile = {
+                    id: crypto.randomUUID(),
+                    name,
+                    skills, // Array of { name, weight }
+                    createdAt: new Date().toISOString()
+                };
+                this.state.profiles.push(newProfile);
+                this.saveToStorage();
+                return newProfile;
+            }
+
+            deleteProfile(id) {
+                this.state.profiles = this.state.profiles.filter(p => p.id !== id);
+                this.saveToStorage();
+            }
+
+            // --- Gestión de Candidatos ---
+            addCandidate(candidateData) {
+                if (this.state.candidates.some(c => c.email === candidateData.email)) {
+                    throw new Error('El email ya está registrado.');
+                }
+                const newCandidate = {
+                    id: crypto.randomUUID(),
+                    ...candidateData, // name, email, url
+                    createdAt: new Date().toISOString()
+                };
+                this.state.candidates.push(newCandidate);
+                this.saveToStorage();
+                return newCandidate;
+            }
+
+            deleteCandidate(id) {
+                this.state.candidates = this.state.candidates.filter(c => c.id !== id);
+                // También eliminar sus evaluaciones
+                this.state.evaluations = this.state.evaluations.filter(e => e.candidateId !== id);
+                this.saveToStorage();
+            }
+
+            // --- Gestión de Evaluaciones (Core Logic) ---
+            /**
+             * Crea una evaluación aplicando el patrón "Snapshot":
+             * Copia las skills y pesos del perfil en el momento de la evaluación.
+             */
+            addEvaluation(candidateId, profileId, skillScores) {
+                const profile = this.state.profiles.find(p => p.id === profileId);
+                const candidate = this.state.candidates.find(c => c.id === candidateId);
+
+                if (!profile || !candidate) throw new Error("Perfil o Candidato no encontrado");
+
+                // Cálculo del Score Ponderado
+                let totalWeight = 0;
+                let weightedSum = 0;
+                let maxPossibleScore = 0;
+
+                // Snapshot de skills con sus puntajes
+                const snapshotSkills = profile.skills.map(skill => {
+                    const score = skillScores[skill.name] || 0; // Score 1-10
+                    const weight = parseInt(skill.weight);
+
+                    totalWeight += weight;
+                    weightedSum += (score * weight);
+                    maxPossibleScore += (10 * weight); // Max score es 10
+
+                    return {
+                        name: skill.name,
+                        weight: weight,
+                        score: score
+                    };
+                });
+
+                const finalPercentage = maxPossibleScore > 0 ? (weightedSum / maxPossibleScore) * 100 : 0;
+                const isApproved = finalPercentage >= this.state.settings.passingThreshold;
+
+                const newEvaluation = {
+                    id: crypto.randomUUID(),
+                    candidateId,
+                    candidateName: candidate.name, // Denormalización para acceso rápido
+                    profileId,
+                    profileName: profile.name,     // Denormalización
+                    date: new Date().toISOString(),
+                    snapshotSkills,                // Snapshot histórico
+                    totalScore: weightedSum,
+                    maxScore: maxPossibleScore,
+                    percentage: parseFloat(finalPercentage.toFixed(2)),
+                    isApproved
+                };
+
+                // Eliminar evaluación previa del mismo candidato para el mismo perfil (opcional, aquí reemplazamos)
+                this.state.evaluations = this.state.evaluations.filter(
+                    e => !(e.candidateId === candidateId && e.profileId === profileId)
+                );
+
+                this.state.evaluations.push(newEvaluation);
+                this.saveToStorage();
+                return newEvaluation;
+            }
+
+            // --- Portabilidad (JSON) ---
+            exportDatabaseToJSON() {
+                return JSON.stringify(this.state, null, 2);
+            }
+
+            importDatabaseFromJSON(jsonString) {
+                try {
+                    const data = JSON.parse(jsonString);
+                    // Validación básica de estructura
+                    if (!data.candidates || !data.profiles || !data.evaluations) {
+                        throw new Error("Formato de archivo inválido");
+                    }
+                    this.state = data;
+                    this.saveToStorage();
+                } catch (e) {
+                    throw new Error("Error al importar: " + e.message);
+                }
+            }
+
+            // --- Getters ---
+            getProfiles() { return this.state.profiles; }
+            getCandidates() { return this.state.candidates; }
+            getEvaluations() { return this.state.evaluations.sort((a,b) => b.percentage - a.percentage); }
+            getSettings() { return this.state.settings; }
+        }
+
+        // ==========================================
+        // B. LA VISTA (The View)
+        // ==========================================
+        class View {
+            constructor() {
+                this.radarChart = null;
+            }
+
+            // --- Navegación ---
+            showSection(sectionId) {
+                document.querySelectorAll('.section-container').forEach(el => el.classList.remove('active'));
+                document.getElementById(sectionId).classList.add('active');
+
+                document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+                document.querySelector(`.nav-link[data-target="${sectionId}"]`).classList.add('active');
+            }
+
+            // --- UI Feedback ---
+            showAlert(title, text, icon = 'success') {
+                Swal.fire({ title, text, icon, timer: 2000, showConfirmButton: false });
+            }
+
+            showError(message) {
+                Swal.fire({ title: 'Error', text: message, icon: 'error' });
+            }
+
+            // --- Render: Perfiles ---
+            renderProfiles(profiles) {
+                const container = document.getElementById('profilesList');
+                container.innerHTML = '';
+
+                if (profiles.length === 0) {
+                    container.innerHTML = '<div class="col-12 text-center text-muted">No hay perfiles registrados.</div>';
+                    return;
+                }
+
+                profiles.forEach(p => {
+                    const skillsHtml = p.skills.map(s =>
+                        `<span class="badge bg-secondary me-1 mb-1">${s.name} (w:${s.weight})</span>`
+                    ).join('');
+
+                    const card = `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card h-100">
+                                <div class="card-header d-flex justify-content-between">
+                                    <span>${p.name}</span>
+                                    <button class="btn btn-sm btn-outline-danger btn-delete-profile" data-id="${p.id}"><i class="fas fa-trash"></i></button>
+                                </div>
+                                <div class="card-body">
+                                    <small class="text-muted">Skills requeridas:</small>
+                                    <div class="mt-2">${skillsHtml}</div>
+                                </div>
+                            </div>
+                        </div>`;
+                    container.insertAdjacentHTML('beforeend', card);
+                });
+            }
+
+            // --- Render: Candidatos ---
+            renderCandidates(candidates) {
+                const container = document.getElementById('candidatesList');
+                container.innerHTML = '';
+
+                if (candidates.length === 0) {
+                    container.innerHTML = '<div class="col-12 text-center text-muted">No hay candidatos registrados.</div>';
+                    return;
+                }
+
+                candidates.forEach(c => {
+                    const card = `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card h-100">
+                                <div class="card-header d-flex justify-content-between">
+                                    <span>${c.name}</span>
+                                    <button class="btn btn-sm btn-outline-danger btn-delete-candidate" data-id="${c.id}"><i class="fas fa-trash"></i></button>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text mb-1"><i class="fas fa-envelope me-2 text-muted"></i>${c.email}</p>
+                                    <p class="card-text"><a href="${c.url}" target="_blank" class="text-decoration-none"><i class="fas fa-link me-2"></i>Ver Portfolio/CV</a></p>
+                                </div>
+                            </div>
+                        </div>`;
+                    container.insertAdjacentHTML('beforeend', card);
+                });
+            }
+
+            // --- Render: Formulario de Evaluación ---
+            populateEvaluationSelects(candidates, profiles) {
+                const candSelect = document.getElementById('evalCandidateSelect');
+                const profSelect = document.getElementById('evalProfileSelect');
+
+                candSelect.innerHTML = '<option value="">-- Elegir Candidato --</option>';
+                candidates.forEach(c => {
+                    candSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+                });
+
+                profSelect.innerHTML = '<option value="">-- Elegir Perfil --</option>';
+                profiles.forEach(p => {
+                    profSelect.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+                });
+            }
+
+            renderEvaluationForm(profile) {
+                const container = document.getElementById('evaluationSkillsContainer');
+                container.innerHTML = '';
+
+                profile.skills.forEach((skill, index) => {
+                    const html = `
+                        <div class="mb-3 border-bottom pb-2">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="fw-bold">${skill.name}</label>
+                                <span class="badge bg-info text-dark">Peso: ${skill.weight}</span>
+                            </div>
+                            <input type="range" class="form-range skill-range-input"
+                                min="1" max="10" step="1" value="5"
+                                id="skill_${index}"
+                                data-skill-name="${skill.name}"
+                                oninput="this.nextElementSibling.value = this.value">
+                            <output>5</output> / 10
+                        </div>`;
+                    container.insertAdjacentHTML('beforeend', html);
+                });
+
+                document.getElementById('evaluationForm').classList.remove('d-none');
+                document.getElementById('evalDivider').classList.remove('d-none');
+            }
+
+            resetEvaluationForm() {
+                document.getElementById('evaluationSelectionForm').reset();
+                document.getElementById('evaluationForm').reset();
+                document.getElementById('evaluationForm').classList.add('d-none');
+                document.getElementById('evalDivider').classList.add('d-none');
+            }
+
+            // --- Render: Dashboard & Analytics ---
+            renderRankingTable(evaluations, passingThreshold) {
+                const tbody = document.getElementById('rankingTableBody');
+                tbody.innerHTML = '';
+
+                if (evaluations.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center">No hay evaluaciones registradas.</td></tr>';
+                    return;
+                }
+
+                evaluations.forEach((ev, index) => {
+                    const statusBadge = ev.percentage >= passingThreshold
+                        ? '<span class="badge bg-success status-badge">APROBADO</span>'
+                        : '<span class="badge bg-danger status-badge">NO APTO</span>';
+
+                    const row = `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td class="fw-bold">${ev.candidateName}</td>
+                            <td>${ev.profileName}</td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-${ev.percentage >= passingThreshold ? 'success' : 'danger'}"
+                                         role="progressbar"
+                                         style="width: ${ev.percentage}%">
+                                         ${ev.percentage}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${statusBadge}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-info btn-view-details" data-id="${ev.id}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+                    tbody.insertAdjacentHTML('beforeend', row);
+                });
+            }
+
+            renderChart(evaluations) {
+                // Tomar top 5 evaluaciones para comparar en Radar Chart
+                const topEvaluations = evaluations.slice(0, 5);
+                const ctx = document.getElementById('radarChart').getContext('2d');
+
+                if (this.radarChart) {
+                    this.radarChart.destroy();
+                }
+
+                // Generar colores aleatorios semi-transparentes
+                const colors = ['rgba(255, 99, 132, 0.2)', 'rgba(54, 162, 235, 0.2)', 'rgba(255, 206, 86, 0.2)', 'rgba(75, 192, 192, 0.2)', 'rgba(153, 102, 255, 0.2)'];
+                const borderColors = ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)', 'rgba(75, 192, 192, 1)', 'rgba(153, 102, 255, 1)'];
+
+                // Si no hay datos, mostrar gráfico vacío
+                if (topEvaluations.length === 0) return;
+
+                // Encontrar skills comunes o usar generic labels si los perfiles son muy distintos
+                // Para simplificar el Radar Chart cuando hay múltiples perfiles:
+                // Usaremos un enfoque de "Score Normalizado" o listaremos skills del primer perfil si es el mismo.
+                // Mejor opción: Graficar solo el Puntaje Global por ahora, o skills si todos son del mismo perfil.
+                // Asumiremos que el gráfico muestra el % de "Match" global de los candidatos.
+                // *Corrección*: El Radar Chart es mejor para comparar Skills. Si los candidatos son de perfiles diferentes, las skills no coinciden.
+                // Solución: El Radar Chart mostrará el detalle del candidato #1 del ranking (sus skills) vs un candidato seleccionado (To-Do: simple implementation showing top 1 candidate details).
+
+                // Vamos a implementar: Radar Chart de las skills de la MEJOR evaluación actual.
+                const bestEval = topEvaluations[0];
+                const labels = bestEval.snapshotSkills.map(s => s.name);
+                const dataPoints = bestEval.snapshotSkills.map(s => s.score);
+
+                this.radarChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: `Top 1: ${bestEval.candidateName}`,
+                            data: dataPoints,
+                            backgroundColor: colors[1],
+                            borderColor: borderColors[1],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 10
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderSettings(settings) {
+                document.getElementById('passingThreshold').value = settings.passingThreshold;
+            }
+        }
+
+        // ==========================================
+        // C. EL CONTROLADOR (The Controller)
+        // ==========================================
+        class Controller {
+            constructor(model, view) {
+                this.model = model;
+                this.view = view;
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.refreshAll();
+            }
+
+            refreshAll() {
+                const profiles = this.model.getProfiles();
+                const candidates = this.model.getCandidates();
+                const evaluations = this.model.getEvaluations();
+                const settings = this.model.getSettings();
+
+                this.view.renderProfiles(profiles);
+                this.view.renderCandidates(candidates);
+                this.view.renderRankingTable(evaluations, settings.passingThreshold);
+                this.view.renderChart(evaluations);
+                this.view.renderSettings(settings);
+                this.view.populateEvaluationSelects(candidates, profiles);
+            }
+
+            setupEventListeners() {
+                // Navigation
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const target = e.currentTarget.getAttribute('data-target');
+                        this.view.showSection(target);
+                    });
+                });
+
+                // --- Profiles ---
+                // Add Skill Row Dynamic
+                document.getElementById('btnAddSkillRow').addEventListener('click', () => {
+                    const container = document.getElementById('skillsContainer');
+                    const firstRow = container.querySelector('.skill-entry');
+                    const newRow = firstRow.cloneNode(true);
+                    newRow.querySelector('input').value = '';
+                    newRow.querySelector('.btn-remove-skill').disabled = false;
+                    newRow.querySelector('.btn-remove-skill').onclick = function() { this.closest('.skill-entry').remove(); };
+                    container.appendChild(newRow);
+                });
+
+                // Create Profile
+                document.getElementById('addProfileForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('profileName').value;
+
+                    // Collect skills
+                    const skillRows = document.querySelectorAll('.skill-entry');
+                    const skills = [];
+                    skillRows.forEach(row => {
+                        const sName = row.querySelector('.skill-name').value;
+                        const sWeight = row.querySelector('.skill-weight').value;
+                        if(sName) skills.push({ name: sName, weight: sWeight });
+                    });
+
+                    try {
+                        this.model.addProfile(name, skills);
+                        this.view.showAlert('Perfil Creado', 'El perfil se ha guardado correctamente.');
+                        document.getElementById('addProfileForm').reset();
+                        // Reset skill rows to 1
+                        const container = document.getElementById('skillsContainer');
+                        while(container.children.length > 1) container.lastChild.remove();
+
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('addProfileModal'));
+                        modal.hide();
+                        this.refreshAll();
+                    } catch (err) {
+                        this.view.showError(err.message);
+                    }
+                });
+
+                // Delete Profile
+                document.getElementById('profilesList').addEventListener('click', (e) => {
+                    const btn = e.target.closest('.btn-delete-profile');
+                    if (btn) {
+                        const id = btn.dataset.id;
+                        Swal.fire({
+                            title: '¿Estás seguro?',
+                            text: "No podrás revertir esto.",
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonText: 'Sí, eliminar'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                this.model.deleteProfile(id);
+                                this.refreshAll();
+                                Swal.fire('Eliminado!', '', 'success');
+                            }
+                        });
+                    }
+                });
+
+                // --- Candidates ---
+                // Create Candidate
+                document.getElementById('addCandidateForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(e.target);
+                    const data = Object.fromEntries(formData.entries());
+
+                    try {
+                        this.model.addCandidate(data);
+                        this.view.showAlert('Candidato Registrado', 'Se ha añadido a la base de datos.');
+                        e.target.reset();
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('addCandidateModal'));
+                        modal.hide();
+                        this.refreshAll();
+                    } catch (err) {
+                        this.view.showError(err.message);
+                    }
+                });
+
+                // Delete Candidate
+                document.getElementById('candidatesList').addEventListener('click', (e) => {
+                    const btn = e.target.closest('.btn-delete-candidate');
+                    if (btn) {
+                        const id = btn.dataset.id;
+                        if(confirm("¿Eliminar candidato?")) {
+                             this.model.deleteCandidate(id);
+                             this.refreshAll();
+                        }
+                    }
+                });
+
+                // --- Evaluations ---
+                // Start Evaluation (Show Form)
+                document.getElementById('btnStartEvaluation').addEventListener('click', () => {
+                    const profileId = document.getElementById('evalProfileSelect').value;
+                    const candidateId = document.getElementById('evalCandidateSelect').value;
+
+                    if (!profileId || !candidateId) {
+                        this.view.showError('Selecciona un candidato y un perfil.');
+                        return;
+                    }
+
+                    const profile = this.model.getProfiles().find(p => p.id === profileId);
+                    this.view.renderEvaluationForm(profile);
+                });
+
+                // Save Evaluation
+                document.getElementById('evaluationForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const profileId = document.getElementById('evalProfileSelect').value;
+                    const candidateId = document.getElementById('evalCandidateSelect').value;
+
+                    const skillInputs = document.querySelectorAll('.skill-range-input');
+                    const scores = {};
+                    skillInputs.forEach(input => {
+                        scores[input.dataset.skillName] = parseInt(input.value);
+                    });
+
+                    try {
+                        const result = this.model.addEvaluation(candidateId, profileId, scores);
+                        this.view.showAlert('Evaluación Guardada', `Score Final: ${result.percentage}%`);
+                        this.view.resetEvaluationForm();
+                        this.view.showSection('dashboard');
+                        this.refreshAll();
+                    } catch (err) {
+                        this.view.showError(err.message);
+                    }
+                });
+
+                // --- Settings & Backup ---
+                document.getElementById('settingsForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const val = document.getElementById('passingThreshold').value;
+                    this.model.updateSettings({ passingThreshold: parseFloat(val) });
+                    this.view.showAlert('Ajustes Guardados', 'El umbral ha sido actualizado.');
+                    this.refreshAll();
+                });
+
+                // Export
+                document.getElementById('btnBackup').addEventListener('click', () => {
+                    const json = this.model.exportDatabaseToJSON();
+                    const blob = new Blob([json], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `global_talent_backup_${new Date().toLocaleDateString().replace(/\//g,'-')}.json`;
+                    a.click();
+                });
+
+                // Import
+                document.getElementById('btnRestore').addEventListener('click', () => {
+                    const fileInput = document.getElementById('jsonUpload');
+                    const file = fileInput.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            this.model.importDatabaseFromJSON(e.target.result);
+                            this.view.showAlert('Restauración Completa', 'Base de datos actualizada.');
+                            this.refreshAll();
+                        } catch (err) {
+                            this.view.showError(err.message);
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+            }
+        }
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = new Controller(new Model(), new View());
+            app.init();
+        });
+
+    </script>
+</body>
+</html>
